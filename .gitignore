@@ -1,0 +1,12 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Testing artifacts to exclude from GitHub push
+/Test-run/12345_attachments/
+/data/orders/*/downloads/

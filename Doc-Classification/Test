@@ -1,0 +1,204 @@
+# requirements: pillow, pytesseract, pyzbar, torchvision or openai/clip client
+import os
+import logging
+from typing import Tuple, Optional
+from pathlib import Path
+
+# Configure logging early so import-time warnings can use it
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+try:
+    from PIL import Image, UnidentifiedImageError
+except ImportError as e:
+    raise ImportError(f"Pillow is required but not installed: {e}. Please install pillow.")
+
+try:
+    import pytesseract
+except ImportError:
+    pytesseract = None
+    logger.warning("pytesseract not installed; OCR will be disabled")
+
+# pyzbar may require platform-specific native libraries (zbar). If import fails,
+# fall back to a no-op decoder so barcode detection doesn't crash the module import.
+try:
+    from pyzbar.pyzbar import decode as decode_barcodes
+except Exception:
+    def decode_barcodes(_img):
+        return []
+    logger.warning("pyzbar not available or zbar native library missing; barcode detection disabled")
+
+
+# Supported file types
+SUPPORTED_FORMATS = {'.png', '.jpg', '.jpeg', '.tiff', '.bmp', '.pdf'}
+
+def ocr_text(path: str) -> str:
+    """
+    Extract text from an image using OCR.
+    
+    Args:
+        path (str): Path to the image file
+        
+    Returns:
+        str: Extracted text in lowercase or empty string if failed
+    """
+    try:
+        with Image.open(path) as img:
+            text = pytesseract.image_to_string(img)
+            return text.lower()
+    except UnidentifiedImageError:
+        logger.error(f"Could not identify image file: {path}")
+        return ""
+    except Exception as e:
+        logger.error(f"OCR failed for {path}: {str(e)}")
+        return ""
+
+def has_barcode(path: str) -> bool:
+    """
+    Check if an image contains any barcodes.
+    
+    Args:
+        path (str): Path to the image file
+        
+    Returns:
+        bool: True if barcodes are found, False otherwise
+    """
+    try:
+        with Image.open(path) as img:
+            codes = decode_barcodes(img)
+            return len(codes) > 0
+    except Exception as e:
+        logger.error(f"Barcode detection failed for {path}: {str(e)}")
+        return False
+
+def compute_image_embedding(path: str) -> Optional[object]:
+    """
+    Compute image embedding using a pre-trained model.
+    
+    Args:
+        path (str): Path to the image file
+        
+    Returns:
+        Optional[object]: Image embedding or None if computation fails
+    """
+    try:
+        # Placeholder for embedding computation
+        # TODO: Implement one of the following:
+        # 1. CLIP embedding:
+        # from clip import load
+        # model, preprocess = load("ViT-B/32", device="cpu")
+        # image = preprocess(Image.open(path)).unsqueeze(0)
+        # embedding = model.encode_image(image)
+        
+        # 2. TorchVision embedding:
+        # model = torchvision.models.resnet50(pretrained=True)
+        # preprocess = transforms.Compose([...])
+        # embedding = model(preprocess(Image.open(path)))
+        
+        logger.warning("Image embedding computation not implemented")
+        return None
+    except Exception as e:
+        logger.error(f"Embedding computation failed for {path}: {str(e)}")
+        return None
+
+class DocumentType:
+    PROOF_OF_POSTAGE = 'proof_of_postage'
+    PROOF_OF_ADDRESS = 'proof_of_address'
+    OTHER = 'other'
+
+def validate_file(path: str) -> bool:
+    """
+    Validate if the file exists and is a supported format.
+    
+    Args:
+        path (str): Path to the file
+        
+    Returns:
+        bool: True if file is valid, False otherwise
+    """
+    file_path = Path(path)
+    if not file_path.exists():
+        logger.error(f"File not found: {path}")
+        return False
+    
+    if file_path.suffix.lower() not in SUPPORTED_FORMATS:
+        logger.error(f"Unsupported file format: {file_path.suffix}")
+        return False
+    
+    return True
+
+def classify_file(path: str) -> Tuple[str, float]:
+    """
+    Classify a document based on various features including filename, content, and image analysis.
+    
+    Args:
+        path (str): Path to the document file
+        
+    Returns:
+        Tuple[str, float]: Classification result and confidence score
+    """
+    if not validate_file(path):
+        return DocumentType.OTHER, 0.0
+
+    # Extract features
+    name = Path(path).stem.lower()
+    ext = Path(path).suffix.lower()
+    
+    # Initialize confidence tracking
+    max_confidence = 0.0
+    classification = DocumentType.OTHER
+    
+    # Feature extraction with confidence tracking
+    text = ocr_text(path)
+    has_barcodes = has_barcode(path)
+    emb = compute_image_embedding(path)
+
+    # Classification rules with confidence scores
+    rules = [
+        # Rule: Name-based classification
+        (
+            lambda: 'proof' in name and 'post' in name,
+            (DocumentType.PROOF_OF_POSTAGE, 0.95)
+        ),
+        # Rule: Content-based classification for utilities
+        (
+            lambda: ext == '.pdf' and any(kw in text for kw in ['utility', 'account number', 'invoice']),
+            (DocumentType.PROOF_OF_ADDRESS, 0.9)
+        ),
+        # Rule: Barcode detection for shipping labels
+        (
+            lambda: has_barcodes,
+            (DocumentType.PROOF_OF_POSTAGE, 0.9)
+        ),
+        # Rule: ID document detection
+        (
+            lambda: any(kw in text.lower() for kw in ['passport', 'driver', 'identification', 'license']),
+            (DocumentType.PROOF_OF_ADDRESS, 0.9)
+        )
+    ]
+
+    # Apply rules and track highest confidence
+    for condition, (doc_type, confidence) in rules:
+        try:
+            if condition() and confidence > max_confidence:
+                classification = doc_type
+                max_confidence = confidence
+        except Exception as e:
+            logger.error(f"Rule evaluation failed: {str(e)}")
+            continue
+
+    # Visual model classification (if available and no high-confidence match yet)
+    if emb is not None and max_confidence < 0.8:
+        try:
+            # TODO: Implement visual classification
+            # Example:
+            # predicted, visual_confidence = classifier.predict(emb)
+            # if visual_confidence > max_confidence:
+            #     classification = predicted
+            #     max_confidence = visual_confidence
+            pass
+        except Exception as e:
+            logger.error(f"Visual classification failed: {str(e)}")
+
+    logger.info(f"Classified {path} as {classification} with confidence {max_confidence:.2f}")
+    return classification, max_confidence

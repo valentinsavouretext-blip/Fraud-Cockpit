@@ -1,0 +1,95 @@
+2025-10-28 17:27:07,502 - INFO - Starting download for order 12345
+2025-10-28 17:27:08,091 - INFO - Attempting to log in...
+2025-10-28 17:27:08,736 - INFO - Login successful
+2025-10-28 17:27:08,737 - INFO - Navigating to order 12345
+2025-10-28 17:27:09,278 - INFO - Found 3 attachments for order 12345
+2025-10-28 17:27:39,296 - ERROR - Download timeout for attachment 1
+2025-10-28 17:27:39,296 - ERROR - Download timeout for attachment 3
+2025-10-28 17:27:39,297 - WARNING - Some attachments failed to download. Success: 0/3
+2025-10-28 17:27:39,376 - INFO - Browser closed
+2025-10-28 17:27:39,378 - WARNING - No files were downloaded
+2025-10-28 17:27:39,378 - INFO - Process completed in 31.88 seconds
+2025-10-28 17:28:44,742 - INFO - Starting download for order 12345
+2025-10-28 17:28:45,342 - INFO - Attempting to log in...
+2025-10-28 17:28:46,001 - INFO - Login successful
+2025-10-28 17:28:46,001 - INFO - Navigating to order 12345
+2025-10-28 17:28:46,548 - INFO - Found 3 attachments for order 12345
+2025-10-28 17:29:16,568 - ERROR - Download timeout for attachment 1
+2025-10-28 17:29:16,569 - ERROR - Download timeout for attachment 2
+2025-10-28 17:29:16,569 - ERROR - Download timeout for attachment 3
+2025-10-28 17:29:16,569 - WARNING - Some attachments failed to download. Success: 0/3
+2025-10-28 17:29:16,666 - INFO - Browser closed
+2025-10-28 17:29:16,666 - WARNING - No files were downloaded
+2025-10-28 17:29:16,667 - INFO - Process completed in 31.93 seconds
+2025-10-28 17:30:26,116 - INFO - Starting download for order 12345
+2025-10-28 17:30:26,686 - INFO - Attempting to log in...
+2025-10-28 17:30:27,387 - INFO - Login successful
+2025-10-28 17:30:27,388 - INFO - Navigating to order 12345
+2025-10-28 17:30:27,926 - INFO - Found 3 attachments for order 12345
+2025-10-28 17:30:28,145 - INFO - Downloaded attachment 1: document.txt
+2025-10-28 17:30:28,151 - INFO - Downloaded attachment 2: document.txt
+2025-10-28 17:30:28,155 - INFO - Downloaded attachment 3: document.txt
+2025-10-28 17:30:28,155 - INFO - Successfully downloaded all 3 attachments
+2025-10-28 17:30:28,242 - INFO - Browser closed
+2025-10-28 17:30:28,243 - INFO - All downloads complete. Files downloaded:
+2025-10-28 17:30:28,243 - INFO - - downloads\document.txt
+2025-10-28 17:30:28,243 - INFO - - downloads\document.txt
+2025-10-28 17:30:28,244 - INFO - - downloads\document.txt
+2025-10-28 17:30:28,244 - INFO - Process completed in 2.13 seconds
+2025-10-28 17:31:00,354 - INFO - Starting download for order 12345
+2025-10-28 17:31:01,036 - INFO - Attempting to log in...
+2025-10-28 17:31:01,682 - INFO - Login successful
+2025-10-28 17:31:01,683 - INFO - Navigating to order 12345
+2025-10-28 17:31:02,237 - INFO - Found 3 attachments for order 12345
+2025-10-28 17:31:02,372 - INFO - Downloaded attachment 1: sample.pdf
+2025-10-28 17:31:02,376 - INFO - Downloaded attachment 2: sample.pdf
+2025-10-28 17:31:02,379 - INFO - Downloaded attachment 3: sample.pdf
+2025-10-28 17:31:02,379 - INFO - Successfully downloaded all 3 attachments
+2025-10-28 17:31:02,454 - INFO - Browser closed
+2025-10-28 17:31:02,456 - INFO - All downloads complete. Files downloaded:
+2025-10-28 17:31:02,456 - INFO - - downloads\sample.pdf
+2025-10-28 17:31:02,456 - INFO - - downloads\sample.pdf
+2025-10-28 17:31:02,456 - INFO - - downloads\sample.pdf
+2025-10-28 17:31:02,456 - INFO - Process completed in 2.10 seconds
+2025-10-28 17:31:40,561 - INFO - Starting download for order 12345
+2025-10-28 17:31:41,161 - INFO - Attempting to log in...
+2025-10-28 17:31:41,790 - INFO - Login successful
+2025-10-28 17:31:41,790 - INFO - Navigating to order 12345
+2025-10-28 17:31:42,328 - INFO - Found 3 attachments for order 12345
+2025-10-28 17:31:42,515 - INFO - Downloaded attachment 1: sample.pdf
+2025-10-28 17:31:42,519 - INFO - Downloaded attachment 2: data.xlsx
+2025-10-28 17:31:42,543 - INFO - Downloaded attachment 3: document.txt
+2025-10-28 17:31:42,543 - INFO - Successfully downloaded all 3 attachments
+2025-10-28 17:31:42,661 - INFO - Browser closed
+2025-10-28 17:31:42,662 - INFO - All downloads complete. Files downloaded:
+2025-10-28 17:31:42,663 - INFO - - downloads\sample.pdf
+2025-10-28 17:31:42,663 - INFO - - downloads\data.xlsx
+2025-10-28 17:31:42,663 - INFO - - downloads\document.txt
+2025-10-28 17:31:42,663 - INFO - Process completed in 2.10 seconds
+2025-10-28 17:38:58,797 - INFO - Starting download for order 12345
+2025-10-28 17:38:59,358 - INFO - Attempting to log in...
+2025-10-28 17:39:00,016 - INFO - Login successful
+2025-10-28 17:39:00,017 - INFO - Navigating to order 12345
+2025-10-28 17:39:00,573 - INFO - Found 12 attachments for order 12345
+2025-10-28 17:39:00,655 - ERROR - Failed to download attachment 2: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'
+2025-10-28 17:39:00,657 - ERROR - Failed to download attachment 4: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'
+2025-10-28 17:39:00,657 - ERROR - Failed to download attachment 6: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'
+2025-10-28 17:39:00,671 - ERROR - Failed to download attachment 10: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'
+2025-10-28 17:39:00,715 - ERROR - Failed to download attachment 12: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'
+2025-10-28 17:39:00,767 - INFO - Downloaded attachment 1: project_proposal.pdf
+2025-10-28 17:39:00,768 - ERROR - Failed to download attachment 8: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'
+2025-10-28 17:39:00,772 - INFO - Downloaded attachment 3: budget_forecast.xlsx
+2025-10-28 17:39:00,776 - INFO - Downloaded attachment 7: proposal_v2.pdf
+2025-10-28 17:39:00,782 - INFO - Downloaded attachment 9: feedback_report.pdf
+2025-10-28 17:39:00,786 - INFO - Downloaded attachment 11: meeting_notes.txt
+2025-10-28 17:39:00,790 - INFO - Downloaded attachment 5: technical_specs.docx
+2025-10-28 17:39:00,790 - WARNING - Some attachments failed to download. Success: 6/12
+2025-10-28 17:39:00,849 - INFO - Browser closed
+2025-10-28 17:39:00,850 - INFO - All downloads complete. Files downloaded:
+2025-10-28 17:39:00,851 - INFO - - downloads\project_proposal.pdf
+2025-10-28 17:39:00,851 - INFO - - downloads\budget_forecast.xlsx
+2025-10-28 17:39:00,851 - INFO - - downloads\technical_specs.docx
+2025-10-28 17:39:00,851 - INFO - - downloads\proposal_v2.pdf
+2025-10-28 17:39:00,851 - INFO - - downloads\feedback_report.pdf
+2025-10-28 17:39:00,851 - INFO - - downloads\meeting_notes.txt
+2025-10-28 17:39:00,852 - INFO - Process completed in 2.05 seconds

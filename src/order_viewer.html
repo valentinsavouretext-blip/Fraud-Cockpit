@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Order Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{ --primary:#1d4ed8; --primary-dark:#1e3a8a; --success:#10b981; --warning:#f59e0b; --danger:#ef4444; --muted:#6b7280; --bg:#eef2f7; --panel:#ffffff; --line:#dbe2ee; --layout-max:min(1720px, calc(100vw - 32px)) }
+    * { box-sizing:border-box; margin:0; padding:0 }
+    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background:radial-gradient(circle at 0% 0%, #f8fbff 0%, var(--bg) 45%, #e8eef7 100%); color:#1f2937; line-height:1.6 }
+    
+    /* Header */
+    .header{ max-width:var(--layout-max); margin:14px auto 0; border-radius:16px; overflow:hidden; background:linear-gradient(120deg, #0b1f4a 0%, #12306f 52%, #1d4ed8 100%); color:#fff; padding:20px 22px 14px; box-shadow:0 10px 28px rgba(15,23,42,0.24); border:1px solid rgba(255,255,255,0.14) }
+    .header-content{ margin:0 auto; display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap }
+    .header h1{ font-size:26px; font-weight:700; margin-bottom:4px; letter-spacing:0.2px }
+    .header .order-id{ font-size:15px; opacity:0.95; font-weight:500 }
+    .status-badge{ display:inline-block; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.2); padding:8px 14px; border-radius:999px; font-size:12px; font-weight:600; margin-top:8px; text-transform:uppercase; letter-spacing:0.5px }
+    .header-right{ font-size:12px; color:#c9dbff; text-align:right }
+    .banner-metrics{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:12px }
+    .banner-chip{ background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:8px 10px }
+    .banner-chip-label{ font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:#cfe0ff; margin-bottom:2px; font-weight:700 }
+    .banner-chip-value{ font-size:13px; font-weight:700; color:#fff }
+
+    /* App shell */
+    .app-shell{ max-width:var(--layout-max); margin:12px auto 0; padding:0 0 24px; display:grid; grid-template-columns:minmax(330px, 24%) minmax(0, 76%); gap:18px; align-items:start }
+    .left-rail{ display:flex; flex-direction:column; gap:14px }
+    .main-stage{ display:flex; flex-direction:column; gap:14px }
+    .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:0 4px 16px rgba(15,23,42,0.07) }
+
+    .ops-summary{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:12px }
+    .ops-tile{ background:#f8fbff; border:1px solid #dde7f8; border-radius:10px; padding:10px 12px }
+    .ops-label{ font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; font-weight:700 }
+    .ops-value{ font-size:14px; font-weight:700; color:#0f172a }
+    
+    /* Controls */
+    .controls{ margin:0; padding:14px; display:flex; flex-direction:column; gap:10px; align-items:stretch }
+    .controls label{ font-size:12px; color:#334155; font-weight:600 }
+    input[type="text"]{ padding:8px 12px; border-radius:6px; border:1px solid #d1d5db; font-size:14px }
+    button{ background:var(--primary); color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; font-weight:500; font-size:14px; transition:all 0.2s }
+    button:hover{ transform:translateY(-1px); box-shadow:0 4px 8px rgba(102,126,234,0.3) }
+    button.secondary{ background:#fff; color:var(--primary); border:1px solid #e5e7eb }
+    button.secondary:hover{ background:#f9fafb }
+    
+    /* Timeline Container */
+    .timeline-container{ margin:0; padding:12px 14px 18px }
+    .timeline{ position:relative; padding:6px 2px }
+    
+    /* Timeline Steps */
+    .timeline-step{ position:relative; padding-left:60px; margin-bottom:24px }
+    .timeline-step:last-child{ margin-bottom:0 }
+    .timeline-step:not(:last-child)::before{ content:''; position:absolute; left:19px; top:48px; bottom:-24px; width:3px; background:#dbe2ee }
+    
+    /* Timeline Node */
+    .timeline-node{ position:absolute; left:0; top:8px; width:40px; height:40px; border-radius:50%; background:#fff; border:3px solid var(--primary); display:flex; align-items:center; justify-content:center; font-size:18px; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,0.1) }
+    .timeline-step.completed .timeline-node{ background:var(--success); border-color:var(--success); color:#fff }
+    .timeline-step.customer .timeline-node{ border-color:#3b82f6; background:#eff6ff }
+    .timeline-step.agent .timeline-node{ border-color:var(--primary); background:#f3f4f6 }
+    .timeline-step.seller .timeline-node{ border-color:var(--success); background:#f0fdf4 }
+    
+    /* Timeline Card */
+    .timeline-card{ background:#fff; border-radius:12px; border:1px solid #e5e7eb; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden; transition:all 0.2s }
+    .timeline-card:hover{ box-shadow:0 4px 16px rgba(0,0,0,0.12); transform:translateY(-2px) }
+    
+    .timeline-header{ padding:16px 20px; border-bottom:1px solid #f3f4f6 }
+    .step-number{ font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px }
+    .step-title{ font-size:18px; font-weight:600; margin:4px 0; color:#111827 }
+    .step-time{ font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; margin-top:4px }
+    .step-time::before{ content:'🕐'; font-size:14px }
+    
+    .timeline-body{ padding:20px }
+    .actor-badge{ display:inline-block; padding:4px 12px; border-radius:16px; font-size:12px; font-weight:500; margin-bottom:12px }
+    .actor-badge.customer{ background:#dbeafe; color:#1e40af }
+    .actor-badge.agent{ background:#f3e8ff; color:#6b21a8 }
+    .actor-badge.seller{ background:#d1fae5; color:#065f46 }
+    
+    .message-text{ color:#374151; font-size:14px; line-height:1.6; margin-bottom:16px; padding:12px; background:#f9fafb; border-left:3px solid #e5e7eb; border-radius:6px }
+    
+    /* Documents Grid */
+    .documents-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; margin-top:12px }
+    .document-card{ background:#fff; border:2px solid #e5e7eb; border-radius:8px; overflow:hidden; cursor:pointer; transition:all 0.2s; display:flex; flex-direction:column }
+    .document-card:hover{ border-color:var(--primary); transform:translateY(-2px); box-shadow:0 4px 12px rgba(102,126,234,0.2) }
+    .doc-thumb{ width:100%; height:120px; background:#f3f4f6; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative }
+    .doc-thumb img{ width:100%; height:100%; object-fit:cover }
+    .doc-badge-corner{ position:absolute; top:6px; right:6px; background:#667eea; color:#fff; padding:3px 8px; border-radius:3px; font-size:10px; font-weight:600 }
+    .doc-info{ padding:10px; flex:1; display:flex; flex-direction:column }
+    .doc-name{ font-weight:600; font-size:12px; color:#111827; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:4px }
+    .doc-type{ font-size:11px; color:var(--muted); margin-bottom:6px }
+    .doc-view-btn{ background:var(--primary); color:#fff; padding:6px 10px; border:none; border-radius:4px; cursor:pointer; font-weight:500; font-size:11px; margin-top:auto }
+    .doc-view-btn:hover{ background:#5568d3 }
+    
+    /* Status indicators */
+    .status-indicator{ display:inline-block; padding:6px 12px; border-radius:16px; font-size:12px; font-weight:500; margin-top:8px }
+    .status-indicator.pending{ background:#fef3c7; color:#92400e }
+    .status-indicator.completed{ background:#d1fae5; color:#065f46 }
+    .status-indicator.in-progress{ background:#dbeafe; color:#1e40af }
+
+    /* Modal viewer */
+    .viewer-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:50; backdrop-filter:blur(4px) }
+    .viewer{ width:85%; max-width:1200px; height:85%; background:#fff; border-radius:12px; padding:16px; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.3) }
+    .viewer .toolbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:12px; border-bottom:2px solid #f3f4f6 }
+    .viewer .toolbar-title{ font-size:16px; font-weight:600; color:#111827 }
+    .viewer .content{ flex:1; min-height:0; display:flex; flex-direction:column; gap:12px }
+    .viewer-main{ flex:1; min-height:0; display:flex; gap:12px }
+    .viewer-media{ flex:1; min-width:0; min-height:0; overflow:auto; display:flex; flex-direction:column; position:relative; background:#f8fafc; border:1px solid #e5e7eb; border-radius:8px; padding:8px }
+    .viewer-media iframe, .viewer-media img, .viewer-media canvas{ width:100%; height:100%; border:0; flex:1; object-fit:contain; border-radius:8px; background:#fff }
+    .metadata-panel{ width:320px; max-width:40%; min-width:260px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; display:flex; flex-direction:column; overflow:hidden }
+    .metadata-panel h3{ margin:0; padding:12px 14px; border-bottom:1px solid #f3f4f6; font-size:14px; font-weight:600; color:#111827; background:#f9fafb }
+    .metadata-content{ padding:10px 14px; overflow:auto; font-size:12px; line-height:1.45 }
+    .metadata-group{ margin-bottom:12px }
+    .metadata-group-title{ font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px; font-weight:700 }
+    .metadata-row{ display:grid; grid-template-columns:110px 1fr; gap:8px; padding:4px 0; border-bottom:1px dashed #f1f5f9 }
+    .metadata-row:last-child{ border-bottom:none }
+    .metadata-key{ color:#6b7280; font-weight:600 }
+    .metadata-value{ color:#111827; word-break:break-word }
+    .metadata-empty{ color:#9ca3af; font-style:italic }
+    .close-btn{ background:#f3f4f6; color:#374151; padding:8px 16px; border-radius:6px; font-weight:500; cursor:pointer; border:none }
+    .close-btn:hover{ background:#e5e7eb }
+    
+    .viewer-certification-badge{ background:#9ca3af; color:#fff; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:500; margin-left:auto }
+    .certification-banner{ background:#e8f5e9; color:#1b5e20; padding:12px 16px; border-radius:6px; display:flex; align-items:center; gap:12px; font-weight:500; margin-bottom:16px; border-left:4px solid #10b981 }
+    .certification-banner::before{ content:'🔐'; font-size:20px; font-weight:bold }
+    .certification-info{ flex:1; font-size:13px; line-height:1.4 }
+    .certification-info-title{ font-weight:600; margin-bottom:2px }
+    .certification-info-details{ font-size:12px; opacity:0.9 }
+    .signature-panel-btn{ background:#10b981; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:600; font-size:12px; white-space:nowrap; margin-left:auto }
+    .signature-panel-btn:hover{ background:#0d9488 }
+    .certification-banner-uncertified{ background:#f3f4f6; color:#4b5563; padding:12px 16px; border-radius:6px; display:flex; align-items:center; gap:8px; font-weight:500; margin-bottom:12px }
+    .certification-banner-warning{ background:#fff3cd; color:#856404; padding:12px 16px; border-radius:6px; display:flex; align-items:center; gap:12px; font-weight:500; margin-bottom:16px; border-left:4px solid #ffc107 }
+    .certification-banner-warning::before{ content:'⚠️'; font-size:20px }
+    .timing-banner{ background:#e3f2fd; color:#1565c0; padding:10px 14px; border-radius:6px; display:flex; align-items:center; gap:10px; font-weight:500; margin-bottom:12px; border-left:4px solid #1976d2; font-size:13px }
+    .timing-banner::before{ content:'⏱️'; font-size:18px }
+    .timing-banner.slow{ background:#ffebee; color:#c62828; border-left-color:#d32f2f }
+    .timing-banner.slow::before{ content:'🐌'; font-size:18px }
+    .timing-banner.fast{ background:#e8f5e9; color:#2e7d32; border-left-color:#388e3c }
+    .timing-banner.fast::before{ content:'⚡'; font-size:18px }
+
+    .signature-panel{ padding:24px; max-width:500px; width:100% }
+    .signature-panel h3{ margin:0 0 16px 0; font-size:16px }
+    .signature-field{ margin-bottom:16px }
+    .signature-field-label{ font-weight:600; color:#666; font-size:12px; margin-bottom:4px }
+    .signature-field-value{ color:#222; font-size:13px; word-break:break-word }
+
+    /* QR Code Scanner */
+    .qr-btn{ background:#10b981; color:#fff; padding:6px 12px; border:none; border-radius:4px; cursor:pointer; font-weight:500; font-size:11px; margin-left:6px; transition:all 0.2s }
+    .qr-btn:hover{ background:#0d9488; transform:scale(1.05) }
+    .qr-btn.scanning{ background:#ef4444; animation:pulse 1.5s infinite }
+    @keyframes pulse { 0%, 100% { opacity:1 } 50% { opacity:0.7 } }
+    
+    /* QR Results Modal */
+    .qr-results-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:60; backdrop-filter:blur(4px) }
+    .qr-results-modal{ background:#fff; border-radius:12px; padding:24px; max-width:500px; width:90%; box-shadow:0 20px 50px rgba(0,0,0,0.3) }
+    .qr-results-modal h3{ margin:0 0 16px 0; font-size:18px; font-weight:600 }
+    .qr-result-item{ background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:12px; border-left:4px solid #10b981 }
+    .qr-result-label{ font-size:11px; color:#666; font-weight:600; text-transform:uppercase; margin-bottom:4px }
+    .qr-result-value{ font-size:13px; color:#222; word-break:break-all; font-family:monospace; background:#fff; padding:8px; border-radius:4px; max-height:100px; overflow-y:auto }
+    .qr-result-action{ display:flex; gap:8px; margin-top:8px }
+    .qr-result-action button{ padding:6px 12px; border:none; border-radius:4px; cursor:pointer; font-weight:500; font-size:11px }
+    .qr-copy-btn{ background:#667eea; color:#fff }
+    .qr-copy-btn:hover{ background:#5568d3 }
+    .qr-link-btn{ background:#10b981; color:#fff }
+    .qr-link-btn:hover{ background:#0d9488 }
+    .qr-close-btn{ background:#e5e7eb; color:#374151 }
+    .qr-close-btn:hover{ background:#d1d5db }
+
+    /* Selection overlay */
+    .scan-overlay{ position:absolute; top:0; left:0; pointer-events:none; pointer-events:auto }
+    .selection-rect{ position:absolute; border:2px solid #10b981; background:rgba(16,185,129,0.15); display:none; pointer-events:none }
+    .scan-instructions{ position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.55); color:#fff; padding:6px 10px; border-radius:6px; font-size:12px; display:none }
+
+    /* Recent Orders & Productivity Features */
+    .recent-orders-select{ padding:8px 12px; border-radius:6px; border:1px solid #d1d5db; font-size:14px; background:#fff; cursor:pointer }
+    .recent-orders-select:focus{ outline:2px solid var(--primary); outline-offset:2px }
+    .copy-summary-btn{ background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; font-weight:500; font-size:14px; transition:all 0.2s }
+    .copy-summary-btn:hover{ background:#0d9488; transform:translateY(-1px); box-shadow:0 4px 8px rgba(16,185,129,0.3) }
+    .copy-summary-btn:disabled{ background:#9ca3af; cursor:not-allowed; transform:none }
+    .keyboard-hint{ font-size:11px; color:#9ca3af; margin-left:8px; font-style:italic }
+    
+    /* Toast Notification */
+    .toast{ position:fixed; bottom:24px; right:24px; background:#1f2937; color:#fff; padding:16px 20px; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,0.3); z-index:100; display:none; align-items:center; gap:12px; animation:slideIn 0.3s ease-out }
+    .toast.show{ display:flex }
+    .toast.success{ background:#10b981 }
+    .toast.error{ background:#ef4444 }
+    .toast-icon{ font-size:20px }
+    .toast-message{ font-size:14px; font-weight:500 }
+    @keyframes slideIn{ from{ transform:translateX(400px); opacity:0 } to{ transform:translateX(0); opacity:1 } }
+
+    /* Classifier loading overlay */
+    .loading-overlay{ position:fixed; inset:0; background:rgba(17,24,39,0.55); display:none; align-items:center; justify-content:center; z-index:120; backdrop-filter:blur(3px) }
+    .loading-card{ background:#fff; border-radius:12px; padding:20px 24px; width:min(520px,90vw); box-shadow:0 16px 40px rgba(0,0,0,0.25); display:flex; gap:14px; align-items:center }
+    .loading-spinner{ width:24px; height:24px; border:3px solid #e5e7eb; border-top-color:var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; flex-shrink:0 }
+    .loading-title{ font-size:14px; font-weight:700; color:#111827; margin-bottom:4px }
+    .loading-status{ font-size:13px; color:#4b5563; line-height:1.4 }
+    @keyframes spin{ to{ transform:rotate(360deg) } }
+
+    /* Investigation intel panels */
+    .investigation-panels{ margin:0; padding:2px 0 0; display:grid; grid-template-columns:1fr; gap:12px }
+    .intel-card{ background:#fff; border-radius:12px; border:1px solid #e5e7eb; box-shadow:0 2px 8px rgba(15,23,42,0.04); padding:14px 14px }
+    .intel-card h2{ font-size:15px; font-weight:700; color:#111827; margin:0 0 10px }
+    .panel-distance, .panel-tools, .panel-customer, .panel-tracking, .panel-onfido{ grid-column:auto }
+    .distance-alert{ border-left:5px solid #f59e0b; background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%) }
+    .distance-line{ font-size:13px; color:#4b5563; margin-bottom:5px }
+    .distance-value{ display:inline-flex; align-items:center; gap:6px; margin-top:8px; color:#b45309; font-weight:700; text-decoration:none; border-bottom:1px dashed #d97706 }
+    .distance-value:hover{ color:#92400e }
+    .distance-note{ margin-top:8px; font-size:12px; color:#6b7280 }
+    .tool-links{ display:flex; flex-wrap:wrap; gap:10px }
+    .tool-link-btn{ background:#111827; color:#fff; text-decoration:none; padding:9px 12px; border-radius:8px; font-size:13px; font-weight:600; transition:all 0.2s }
+    .tool-link-btn:hover{ background:#1f2937; transform:translateY(-1px) }
+    .tracking-card{ background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%); border-left:5px solid #2563eb }
+    .tracking-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px }
+    .tracking-id{ font-size:12px; color:#1e3a8a; font-weight:700; padding:4px 8px; border-radius:999px; background:#dbeafe }
+    .tracking-latest{ font-size:12px; color:#334155; margin-bottom:10px }
+    .tracking-details{ border:1px solid #e2e8f0; border-radius:8px; background:#fff; padding:8px 10px }
+    .tracking-details summary{ cursor:pointer; color:#0f172a; font-size:12px; font-weight:700; list-style:none }
+    .tracking-details summary::-webkit-details-marker{ display:none }
+    .tracking-details ul{ margin:8px 0 0; padding-left:16px }
+    .tracking-details li{ font-size:12px; color:#334155; margin:6px 0 }
+    .onfido-alert{ border-left:5px solid #f59e0b; background:linear-gradient(180deg,#fffbeb 0%,#ffffff 100%) }
+    .onfido-link{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:#9a3412; font-weight:700; font-size:13px; padding:8px 10px; border:1px solid #fdba74; border-radius:8px; background:#fff7ed }
+    .onfido-link:hover{ background:#ffedd5 }
+    .onfido-badge{ background:#fb923c; color:#fff; padding:3px 9px; border-radius:999px; font-size:11px; letter-spacing:0.3px }
+    .customer-mini{ border-left:5px solid #475569; background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%); min-height:100% }
+    .customer-mini h3{ margin:0 0 8px; font-size:12px; color:#374151; text-transform:uppercase; letter-spacing:0.5px }
+    .customer-mini p{ margin:4px 0; font-size:12px; color:#111827 }
+    .cluster-box{ border-left:5px solid #10b981; background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 100%) }
+    .cluster-list{ margin:0; padding-left:18px }
+    .cluster-list li{ margin:6px 0; font-size:13px }
+    .cluster-ok{ color:#047857; font-weight:600 }
+
+    @media (max-width:1200px){
+      .app-shell{ grid-template-columns:1fr; gap:14px; max-width:min(1200px, calc(100vw - 24px)) }
+      .ops-summary{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .banner-metrics{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+    }
+
+    @media (max-width:900px){ 
+      .documents-grid{ grid-template-columns:1fr }
+      .timeline-step{ padding-left:50px }
+      .header-content{ align-items:flex-start }
+      .header-right{ text-align:left }
+      .header{ max-width:calc(100vw - 16px); margin:8px auto 0; padding:14px 12px 10px }
+      .app-shell{ margin:10px auto 0; padding:0 0 20px; max-width:calc(100vw - 16px) }
+      .controls{ margin:0 }
+      .controls label, .controls button, .controls select{ width:100% }
+      .viewer-main{ flex-direction:column }
+      .metadata-panel{ width:100%; max-width:none; min-width:0; max-height:35% }
+      .ops-summary{ grid-template-columns:1fr }
+      .banner-metrics{ grid-template-columns:1fr }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <div>
+        <h1>After-Sales Service Tracker</h1>
+        <div class="order-id">Order #<span id="orderIdDisplay">12345</span></div>
+        <div class="status-badge">⚠ Shipping Incident Investigation</div>
+      </div>
+      <div class="header-right">
+        <div>Case workspace</div>
+        <div>Practical review dashboard for support agents</div>
+      </div>
+      <div class="banner-metrics" aria-label="Top case metrics">
+        <div class="banner-chip">
+          <div class="banner-chip-label">Distance Flag</div>
+          <div class="banner-chip-value">Bordeaux -> Paris (~584 km)</div>
+        </div>
+        <div class="banner-chip">
+          <div class="banner-chip-label">Carrier</div>
+          <div class="banner-chip-value">Chronopost FR000000ZX</div>
+        </div>
+        <div class="banner-chip">
+          <div class="banner-chip-label">Identity Status</div>
+          <div class="banner-chip-value">Onfido Review</div>
+        </div>
+        <div class="banner-chip">
+          <div class="banner-chip-label">Cluster Scan</div>
+          <div class="banner-chip-value">No fraud cluster detected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="left-rail">
+      <section class="panel controls">
+        <label>Order ID: <input id="orderId" value="12345" type="text"><span class="keyboard-hint">Ctrl+Enter to load</span></label>
+        <button id="btnLoad" class="secondary">Load Order</button>
+        <select id="recentOrders" class="recent-orders-select">
+          <option value="">📋 Recent Orders</option>
+        </select>
+        <button id="btnClassify">(Re)Run Classifier</button>
+        <button id="btnCopySummary" class="copy-summary-btn" disabled>📋 Copy Summary</button>
+        <button id="btnOriginalPage" class="secondary" onclick="window.location.href='order.html'">📋 Original Order Page</button>
+      </section>
+
+      <div class="investigation-panels">
+        <section class="intel-card customer-mini panel-customer" aria-label="Customer information">
+          <h2>Customer Snapshot</h2>
+          <p><strong>Name:</strong> Test</p>
+          <p><strong>Email:</strong> test.customer@example.com</p>
+          <p><strong>Account #:</strong> ACC-000TEST</p>
+        </section>
+
+        <section class="intel-card distance-alert panel-distance">
+      <h2>Delivery Distance Alert</h2>
+      <div class="distance-line">Drop-off point: Bordeaux, France</div>
+      <div class="distance-line">Customer address: Paris, France</div>
+      <a
+        class="distance-value"
+        href="https://www.google.com/maps/dir/?api=1&origin=Bordeaux%2C+France&destination=Paris%2C+France&travelmode=driving"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        ⚠️ Estimated route distance: ~584 km (open in Google Maps)
+      </a>
+      <div class="distance-note">Demo placeholder values only. Distance scoring logic is not connected yet.</div>
+    </section>
+
+    <section class="intel-card panel-tools">
+      <h2>External Investigation Tools</h2>
+      <div class="tool-links">
+        <a class="tool-link-btn" href="https://nethone.com/" target="_blank" rel="noopener noreferrer">Open Nethone</a>
+        <a class="tool-link-btn" href="https://ifreeicloud.co.uk/free-check" target="_blank" rel="noopener noreferrer">Free Apple IMEI Check</a>
+        <a class="tool-link-btn" href="https://www.17track.net/en" target="_blank" rel="noopener noreferrer">Carrier Tracking Link</a>
+      </div>
+    </section>
+
+    <section class="intel-card tracking-card panel-tracking">
+      <h2>Chronopost Tracking</h2>
+      <div class="tracking-head">
+        <a class="tool-link-btn" href="https://www.chronopost.fr/tracking-no-cms/suivi-page?listeNumerosLT=FR000000ZX" target="_blank" rel="noopener noreferrer">Open Carrier Page</a>
+        <span class="tracking-id">FR000000ZX</span>
+      </div>
+      <div class="tracking-latest"><strong>Latest:</strong> 2026-06-16 11:42 - Out for delivery in Paris distribution zone.</div>
+      <details class="tracking-details">
+        <summary>Tracking updates</summary>
+        <ul>
+          <li>2026-06-14 08:17 - Shipment accepted at Bordeaux drop-off point.</li>
+          <li>2026-06-14 18:51 - Departed Bordeaux sorting center.</li>
+          <li>2026-06-15 03:26 - Arrived at Paris regional hub.</li>
+          <li>2026-06-15 07:09 - Customs and security checks completed.</li>
+          <li>2026-06-16 06:55 - Loaded to local delivery route.</li>
+          <li>2026-06-16 11:42 - Out for delivery in Paris distribution zone.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="intel-card onfido-alert panel-onfido">
+      <h2>Onfido ID Check</h2>
+      <a class="onfido-link" href="https://onfido.com/" target="_blank" rel="noopener noreferrer">
+        Check status
+        <span class="onfido-badge">REVIEW</span>
+      </a>
+    </section>
+
+    <section class="intel-card cluster-box">
+      <h2>Other Orders At Same Address (10 m Radius)</h2>
+      <ul class="cluster-list">
+        <li class="cluster-ok">No fraud cluster detected. No escalated delivery issues found within the specified distance.</li>
+      </ul>
+    </section>
+
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <section class="panel ops-summary" aria-label="Case overview">
+        <div class="ops-tile">
+          <div class="ops-label">Case Priority</div>
+          <div class="ops-value">High - Shipping Incident</div>
+        </div>
+        <div class="ops-tile">
+          <div class="ops-label">Current Stage</div>
+          <div class="ops-value">Document Verification</div>
+        </div>
+        <div class="ops-tile">
+          <div class="ops-label">Identity Risk</div>
+          <div class="ops-value">Onfido: Review</div>
+        </div>
+        <div class="ops-tile">
+          <div class="ops-label">Fraud Cluster</div>
+          <div class="ops-value">No cluster signal</div>
+        </div>
+      </section>
+
+      <section class="panel timeline-container">
+        <div class="timeline" id="content"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal viewer -->
+  <div class="viewer-backdrop" id="viewerBackdrop">
+    <div class="viewer" role="dialog" aria-modal="true">
+      <div class="toolbar">
+        <div id="viewerTitle">Preview</div>
+        <div>
+          <button id="downloadBtn" class="secondary">Download</button>
+          <button id="scanCodesBtn" class="qr-btn" title="Scan barcodes/QR in an area">📷 Scan Codes</button>
+          <button id="closeViewer" class="close-btn">Close</button>
+        </div>
+      </div>
+      <div class="content" id="viewerContent"></div>
+    </div>
+  </div>
+
+  <!-- QR Results Modal -->
+  <div class="qr-results-backdrop" id="qrResultsBackdrop">
+    <div class="qr-results-modal">
+      <h3>QR Codes Found</h3>
+      <div id="qrResultsList"></div>
+      <button id="closeQrResults" class="qr-close-btn" style="width:100%; padding:10px; margin-top:16px">Close</button>
+    </div>
+  </div>
+
+  <!-- Signature Panel Modal -->
+  <div class="viewer-backdrop" id="signatureBackdrop">
+    <div class="viewer" role="dialog" aria-modal="true">
+      <div class="toolbar">
+        <div>Signature Details</div>
+        <button id="closeSignature" class="close-btn">Close</button>
+      </div>
+      <div class="content" id="signatureContent" style="display:flex; align-items:center; justify-content:center"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <span class="toast-message" id="toastMessage">Success!</span>
+  </div>
+
+  <!-- Classification Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-busy="true">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <div>
+        <div class="loading-title">Classifier Running</div>
+        <div class="loading-status" id="loadingStatus">Preparing classification...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const contentEl = document.getElementById('content');
+    const orderIdDisplay = document.getElementById('orderIdDisplay');
+    const viewerBackdrop = document.getElementById('viewerBackdrop');
+    const viewerContent = document.getElementById('viewerContent');
+    const viewerTitle = document.getElementById('viewerTitle');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const recentOrdersSelect = document.getElementById('recentOrders');
+    const copySummaryBtn = document.getElementById('btnCopySummary');
+    const toastEl = document.getElementById('toast');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastMessage = document.getElementById('toastMessage');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingStatus = document.getElementById('loadingStatus');
+    
+    // Viewer scan state
+    let currentViewerFile = null;
+    let currentMediaEl = null; // <img> or <canvas>
+    let currentMediaContainer = null;
+    let scanOverlay = null, selectionRect = null, scanInstructions = null;
+    
+    // Recent orders and current data
+    let currentOrderData = null;
+    const MAX_RECENT_ORDERS = 10;
+
+    // Dynamic timeline generation based on documents
+    function generateTimelineFromDocuments(data) {
+      const categories = data.categories;
+      const allFiles = [];
+      
+      // Flatten all files with their categories
+      for (const [cat, files] of Object.entries(categories)) {
+        for (const f of files) {
+          allFiles.push({ ...f, category: cat });
+        }
+      }
+
+      // Sort by filename/timestamp to infer order
+      allFiles.sort((a, b) => a.name.localeCompare(b.name));
+
+      // Categorize documents by type
+      const docsByType = {
+        pdfs: allFiles.filter(f => f.ext === '.pdf'),
+        images: allFiles.filter(f => ['.jpg', '.jpeg', '.png', '.gif'].includes(f.ext.toLowerCase())),
+        other: allFiles.filter(f => !['.pdf', '.jpg', '.jpeg', '.png', '.gif'].includes(f.ext.toLowerCase()))
+      };
+
+      const timeline = [];
+      const usedDocs = new Set();
+
+      // Step 1: Initial complaint with images
+      const complaintImages = docsByType.images.slice(0, 3);
+      if (complaintImages.length > 0) {
+        timeline.push({
+          id: timeline.length + 1,
+          title: 'Customer Reports Issue',
+          time: new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          actor: 'customer',
+          status: 'completed',
+          message: `Customer submitted ${complaintImages.length} image${complaintImages.length > 1 ? 's' : ''} documenting the reported issue.`,
+          documents: complaintImages.map(f => f.name)
+        });
+        complaintImages.forEach(d => usedDocs.add(d.name));
+      }
+
+      // Step 2: Agent requests documentation (only if there are more docs coming)
+      if (docsByType.pdfs.length > 0 || docsByType.images.length > complaintImages.length) {
+        timeline.push({
+          id: timeline.length + 1,
+          title: 'Documentation Request',
+          time: new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          actor: 'agent',
+          status: 'completed',
+          message: 'Support agent requested additional documentation to process the case.',
+          documents: []
+        });
+      }
+
+      // Step 3: PDFs provided
+      if (docsByType.pdfs.length > 0) {
+        const pdfBatch = docsByType.pdfs.filter(f => !usedDocs.has(f.name)).slice(0, 4);
+        if (pdfBatch.length > 0) {
+          timeline.push({
+            id: timeline.length + 1,
+            title: 'Documentation Provided',
+            time: new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+            actor: 'customer',
+            status: 'completed',
+            message: `Customer provided ${pdfBatch.length} document${pdfBatch.length > 1 ? 's' : ''} (${pdfBatch.map(f => f.category).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}).`,
+            documents: pdfBatch.map(f => f.name)
+          });
+          pdfBatch.forEach(d => usedDocs.add(d.name));
+        }
+      }
+
+      // Step 4: Remaining images
+      const remainingImages = docsByType.images.filter(f => !usedDocs.has(f.name));
+      if (remainingImages.length > 0) {
+        timeline.push({
+          id: timeline.length + 1,
+          title: 'Additional Photos Submitted',
+          time: new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          actor: 'customer',
+          status: 'completed',
+          message: `Customer submitted ${remainingImages.length} additional photo${remainingImages.length > 1 ? 's' : ''}.`,
+          documents: remainingImages.map(f => f.name)
+        });
+        remainingImages.forEach(d => usedDocs.add(d.name));
+      }
+
+      // Step 5: Remaining PDFs
+      const remainingPdfs = docsByType.pdfs.filter(f => !usedDocs.has(f.name));
+      if (remainingPdfs.length > 0) {
+        timeline.push({
+          id: timeline.length + 1,
+          title: 'Final Documents Submitted',
+          time: new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          actor: 'customer',
+          status: 'completed',
+          message: `Customer submitted ${remainingPdfs.length} additional document${remainingPdfs.length > 1 ? 's' : ''} (${remainingPdfs.map(f => f.category).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}).`,
+          documents: remainingPdfs.map(f => f.name)
+        });
+        remainingPdfs.forEach(d => usedDocs.add(d.name));
+      }
+
+      // Step 6: Final review
+      timeline.push({
+        id: timeline.length + 1,
+        title: 'Review Complete',
+        time: new Date().toLocaleString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        actor: 'agent',
+        status: 'completed',
+        message: `All ${allFiles.length} document${allFiles.length > 1 ? 's' : ''} reviewed and classified. Ready for processing.`,
+        documents: []
+      });
+
+      return timeline;
+    }
+
+    async function loadOrder(orderId){
+      orderIdDisplay.innerText = orderId;
+      contentEl.innerHTML = '';
+      
+      try{
+        const res = await fetch(`/api/order/${orderId}`);
+        if(!res.ok){
+          try{
+            const err = await res.json();
+            alert('Error: ' + (err.error || res.statusText));
+          }catch(_){
+            const txt = await res.text();
+            alert('Error: ' + (txt || res.statusText));
+          }
+          return;
+        }
+        let data;
+        try{
+          data = await res.json();
+        }catch(e){
+          const txt = await res.text();
+          alert('Error: ' + (txt || 'Invalid JSON response'));
+          return;
+        }
+
+        // Build file lookup map from API data
+        const fileMap = {};
+        for(const [category, files] of Object.entries(data.categories)){
+          for(const f of files){
+            // Store by original name and also by name with timestamp prefix
+            fileMap[f.name] = f;
+            // Also create mapping without timestamp prefix for easier lookup
+            const nameWithoutTimestamp = f.name.replace(/^\d{8}_\d{6}_/, '');
+            fileMap[nameWithoutTimestamp] = f;
+          }
+        }
+
+        console.log('File map keys:', Object.keys(fileMap));
+
+        // Generate timeline based on documents in the order
+        const timelineSteps = generateTimelineFromDocuments(data);
+
+        // Render timeline
+        for(const step of timelineSteps){
+          const stepEl = document.createElement('div');
+          stepEl.className = `timeline-step ${step.actor}`;
+          if(step.status === 'completed') stepEl.classList.add('completed');
+
+          // Timeline node
+          const node = document.createElement('div');
+          node.className = 'timeline-node';
+          node.innerText = step.status === 'completed' ? '✓' : step.id;
+          stepEl.appendChild(node);
+
+          // Timeline card
+          const card = document.createElement('div');
+          card.className = 'timeline-card';
+
+          // Header
+          const header = document.createElement('div');
+          header.className = 'timeline-header';
+          
+          const stepNum = document.createElement('div');
+          stepNum.className = 'step-number';
+          stepNum.innerText = step.title;
+          header.appendChild(stepNum);
+
+          const time = document.createElement('div');
+          time.className = 'step-time';
+          time.innerText = step.time;
+          header.appendChild(time);
+
+          card.appendChild(header);
+
+          // Body
+          const body = document.createElement('div');
+          body.className = 'timeline-body';
+
+          const badge = document.createElement('div');
+          badge.className = `actor-badge ${step.actor}`;
+          badge.innerText = step.actor === 'customer' ? '👤 Customer' : 
+                           step.actor === 'agent' ? '👔 Support Agent' : 
+                           '🏢 Seller (Internal)';
+          body.appendChild(badge);
+
+          const message = document.createElement('div');
+          message.className = 'message-text';
+          message.innerText = step.message;
+          body.appendChild(message);
+
+          // Documents
+          if(step.documents.length > 0){
+            const docsGrid = document.createElement('div');
+            docsGrid.className = 'documents-grid';
+
+            for(const docName of step.documents){
+              const fileData = fileMap[docName];
+              if(fileData){
+                const docCard = document.createElement('div');
+                docCard.className = 'document-card';
+
+                // Thumbnail
+                const thumb = document.createElement('div');
+                thumb.className = 'doc-thumb';
+                
+                if(fileData.thumbnail){
+                  const img = document.createElement('img');
+                  img.src = fileData.thumbnail;
+                  img.alt = docName;
+                  thumb.appendChild(img);
+                } else if(fileData.ext === '.pdf'){
+                  const placeholder = document.createElement('div');
+                  placeholder.style.fontSize = '32px';
+                  placeholder.style.color = '#9ca3af';
+                  placeholder.innerText = '📄';
+                  thumb.appendChild(placeholder);
+                } else if(fileData.url){
+                  const img = document.createElement('img');
+                  img.src = fileData.url;
+                  img.alt = docName;
+                  img.onerror = ()=>{ img.style.display = 'none'; };
+                  thumb.appendChild(img);
+                } else {
+                  const placeholder = document.createElement('div');
+                  placeholder.style.fontSize = '32px';
+                  placeholder.style.color = '#9ca3af';
+                  placeholder.innerText = '🖼️';
+                  thumb.appendChild(placeholder);
+                }
+
+                // Find category for this file
+                let fileCat = 'Document';
+                for(const [cat, files] of Object.entries(data.categories)){
+                  if(files.some(f => f.name === docName || f.name.includes(docName))){
+                    fileCat = cat;
+                    break;
+                  }
+                }
+                
+                const badge = document.createElement('div');
+                badge.className = 'doc-badge-corner';
+                badge.innerText = fileCat;
+                thumb.appendChild(badge);
+                
+                docCard.appendChild(thumb);
+
+                // Info section
+                const info = document.createElement('div');
+                info.className = 'doc-info';
+                
+                const name = document.createElement('div');
+                name.className = 'doc-name';
+                name.innerText = docName;
+                name.title = docName;
+                info.appendChild(name);
+
+                const type = document.createElement('div');
+                type.className = 'doc-type';
+                type.innerText = fileData.ext.toUpperCase().replace('.', '');
+                info.appendChild(type);
+
+                const viewBtn = document.createElement('button');
+                viewBtn.className = 'doc-view-btn';
+                viewBtn.innerText = 'View';
+                viewBtn.onclick = (e)=>{ e.stopPropagation(); openViewer(fileData); };
+                info.appendChild(viewBtn);
+
+                docCard.appendChild(info);
+                docCard.onclick = ()=> openViewer(fileData);
+                
+                docsGrid.appendChild(docCard);
+              } else {
+                console.warn('Document not found in file map:', docName);
+              }
+            }
+
+            body.appendChild(docsGrid);
+          }
+
+          card.appendChild(body);
+          stepEl.appendChild(card);
+          contentEl.appendChild(stepEl);
+        }
+        
+        // Store current order data and enable copy button
+        currentOrderData = data;
+        copySummaryBtn.disabled = false;
+        
+        // Add to recent orders
+        addToRecentOrders(orderId);
+
+      }catch(e){ alert('Error: '+e.message); }
+    }
+
+    function openViewer(file){
+      viewerTitle.innerText = file.name;
+      viewerContent.innerHTML = '';
+      downloadBtn.onclick = ()=> window.open(file.url, '_blank');
+
+      const viewerMain = document.createElement('div');
+      viewerMain.className = 'viewer-main';
+      const mediaContainer = document.createElement('div');
+      mediaContainer.className = 'viewer-media';
+      const metadataPanel = document.createElement('aside');
+      metadataPanel.className = 'metadata-panel';
+      const metadataTitle = document.createElement('h3');
+      metadataTitle.innerText = 'File Metadata (Read-only)';
+      const metadataContent = document.createElement('div');
+      metadataContent.className = 'metadata-content';
+      renderMetadataPanel(metadataContent, file.metadata || {});
+      metadataPanel.appendChild(metadataTitle);
+      metadataPanel.appendChild(metadataContent);
+      viewerMain.appendChild(mediaContainer);
+      viewerMain.appendChild(metadataPanel);
+
+      // Add certification banner for certified PR PDFs
+      if (file.certified === true) {
+        const banner = document.createElement('div');
+        banner.className = 'certification-banner';
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'certification-info';
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'certification-info-title';
+        titleDiv.innerText = 'Document Certified by Government Authority';
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'certification-info-details';
+        detailsDiv.innerText = 'This document has been digitally signed and verified by an official government service.';
+        infoDiv.appendChild(titleDiv);
+        infoDiv.appendChild(detailsDiv);
+        banner.appendChild(infoDiv);
+        const btn = document.createElement('button');
+        btn.className = 'signature-panel-btn';
+        btn.innerText = 'Signature Panel';
+        btn.onclick = ()=> showSignaturePanel(file);
+        banner.appendChild(btn);
+        viewerContent.appendChild(banner);
+      }
+      
+      // Add certification banner for uncertified PR PDFs
+      if (file.certified === false) {
+        const banner = document.createElement('div');
+        banner.className = 'certification-banner-uncertified';
+        banner.innerText = 'PDF is not certified';
+        viewerContent.appendChild(banner);
+      }
+      
+      // Add warning banner for potentially modified PDFs
+      if (file.signature_info && file.signature_info.potentially_modified) {
+        const banner = document.createElement('div');
+        banner.className = 'certification-banner-warning';
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'certification-info';
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'certification-info-title';
+        titleDiv.innerText = 'Potentially Modified Document';
+        const detailsDiv = document.createElement('div');
+        detailsDiv.className = 'certification-info-details';
+        detailsDiv.innerText = 'This PDF may have been photographed, scanned, or created using unofficial tools. Verify authenticity.';
+        infoDiv.appendChild(titleDiv);
+        infoDiv.appendChild(detailsDiv);
+        banner.appendChild(infoDiv);
+        viewerContent.appendChild(banner);
+      }
+      
+      // Add processing time banner
+      if (file.processing_time !== undefined) {
+        console.log('Adding timing banner for', file.name, 'time:', file.processing_time);
+        const banner = document.createElement('div');
+        const time = file.processing_time;
+        // Classify speed: timeout (>20s), slow (>5s), fast (<1s), normal
+        if (time > 20) {
+          banner.className = 'timing-banner slow';
+          banner.innerHTML = `<span>⏱️ Processing Timeout: Document exceeded 20s limit - Complex file or potential issues detected</span>`;
+        } else if (time > 5) {
+          banner.className = 'timing-banner slow';
+          banner.innerHTML = `<span>🐌 Slow Processing: ${time.toFixed(2)}s - Document may contain complex formatting or require extra analysis</span>`;
+        } else if (time < 1) {
+          banner.className = 'timing-banner fast';
+          banner.innerHTML = `<span>⚡ Fast Processing: ${time.toFixed(2)}s</span>`;
+        } else {
+          banner.className = 'timing-banner';
+          banner.innerHTML = `<span>⏱️ Processing Time: ${time.toFixed(2)}s</span>`;
+        }
+        viewerContent.appendChild(banner);
+      } else {
+        console.log('No timing data for', file.name);
+      }
+
+      viewerContent.appendChild(viewerMain);
+
+      // Track current file/media
+      currentViewerFile = file;
+      currentMediaContainer = mediaContainer;
+      if(file.ext === '.pdf'){
+        const iframe = document.createElement('iframe');
+        iframe.src = file.url;
+        iframe.type = 'application/pdf';
+        iframe.style.background = '#f3f4f6';
+        iframe.dataset.role = 'pdf-iframe';
+        mediaContainer.appendChild(iframe);
+        currentMediaEl = null; // will render canvas in scan mode
+      } else {
+        const img = document.createElement('img');
+        img.src = file.url;
+        img.alt = file.name;
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = '100%';
+        img.style.objectFit = 'contain';
+        mediaContainer.appendChild(img);
+        currentMediaEl = img;
+      }
+      ensureScanOverlay();
+      viewerBackdrop.style.display = 'flex';
+    }
+
+    function renderMetadataPanel(container, metadata){
+      container.innerHTML = '';
+
+      const core = {
+        name: metadata.name,
+        extension: metadata.extension,
+        size_human: metadata.size_human,
+        size_bytes: metadata.size_bytes,
+        created_at: metadata.created_at,
+        modified_at: metadata.modified_at,
+        path: metadata.path
+      };
+
+      appendMetadataGroup(container, 'File', core);
+
+      if (metadata.pdf_pages !== undefined || metadata.pdf_encrypted !== undefined || metadata.pdf_metadata) {
+        appendMetadataGroup(container, 'PDF', {
+          pages: metadata.pdf_pages,
+          encrypted: metadata.pdf_encrypted,
+          ...(metadata.pdf_metadata || {})
+        });
+      }
+
+      if (metadata.image_format || metadata.image_width || metadata.image_exif) {
+        appendMetadataGroup(container, 'Image', {
+          format: metadata.image_format,
+          mode: metadata.image_mode,
+          width: metadata.image_width,
+          height: metadata.image_height,
+          ...(metadata.image_exif || {})
+        });
+      }
+
+      if (metadata.error || metadata.pdf_metadata_error || metadata.image_metadata_error) {
+        appendMetadataGroup(container, 'Metadata Warnings', {
+          error: metadata.error,
+          pdf_error: metadata.pdf_metadata_error,
+          image_error: metadata.image_metadata_error
+        });
+      }
+
+      if (!container.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'metadata-empty';
+        empty.innerText = 'No metadata available for this file.';
+        container.appendChild(empty);
+      }
+    }
+
+    function appendMetadataGroup(container, title, obj){
+      const entries = Object.entries(obj || {}).filter(([, v]) => v !== undefined && v !== null && v !== '');
+      if (!entries.length) return;
+
+      const group = document.createElement('div');
+      group.className = 'metadata-group';
+      const h = document.createElement('div');
+      h.className = 'metadata-group-title';
+      h.innerText = title;
+      group.appendChild(h);
+
+      for (const [key, value] of entries) {
+        const row = document.createElement('div');
+        row.className = 'metadata-row';
+        const keyEl = document.createElement('div');
+        keyEl.className = 'metadata-key';
+        keyEl.innerText = key.replace(/_/g, ' ');
+        const valueEl = document.createElement('div');
+        valueEl.className = 'metadata-value';
+        valueEl.innerText = String(value);
+        row.appendChild(keyEl);
+        row.appendChild(valueEl);
+        group.appendChild(row);
+      }
+
+      container.appendChild(group);
+    }
+
+    // Multi-format Code Scanner with selection
+    const qrResultsBackdrop = document.getElementById('qrResultsBackdrop');
+    const qrResultsList = document.getElementById('qrResultsList');
+    let isSelecting = false; let startX = 0, startY = 0;
+
+    function ensureScanOverlay(){
+      if (scanOverlay || !currentMediaContainer) return;
+      scanOverlay = document.createElement('div');
+      scanOverlay.className = 'scan-overlay';
+      scanOverlay.style.display = 'none';
+      scanOverlay.style.pointerEvents = 'none';
+
+      selectionRect = document.createElement('div');
+      selectionRect.className = 'selection-rect';
+      scanOverlay.appendChild(selectionRect);
+
+      scanInstructions = document.createElement('div');
+      scanInstructions.className = 'scan-instructions';
+      scanInstructions.innerText = 'Drag to select an area to scan';
+      scanOverlay.appendChild(scanInstructions);
+
+      currentMediaContainer.appendChild(scanOverlay);
+    }
+
+    function toggleScanMode(enable){
+      const btn = document.getElementById('scanCodesBtn');
+      if (enable){
+        btn.classList.add('scanning');
+        btn.innerText = '⛔ Exit Scan';
+        if (!currentMediaEl && currentViewerFile && currentViewerFile.ext === '.pdf'){
+          // Render first page of PDF to canvas for scanning
+          renderPdfToCanvas(currentViewerFile.url).then(canvas => {
+            // Replace iframe with canvas
+            const iframe = currentMediaContainer ? currentMediaContainer.querySelector('iframe[data-role="pdf-iframe"]') : null;
+            if (iframe) iframe.remove();
+            currentMediaEl = canvas;
+            if (currentMediaContainer) currentMediaContainer.appendChild(canvas);
+            activateOverlay();
+          }).catch(err => {
+            alert('Unable to render PDF for scanning: ' + err.message);
+            btn.classList.remove('scanning');
+            btn.innerText = '📷 Scan Codes';
+          });
+        } else {
+          activateOverlay();
+        }
+      } else {
+        btn.classList.remove('scanning');
+        btn.innerText = '📷 Scan Codes';
+        deactivateOverlay();
+      }
+    }
+
+    function activateOverlay(){
+      if (!scanOverlay) ensureScanOverlay();
+      scanOverlay.style.display = 'block';
+      scanInstructions.style.display = 'block';
+      scanOverlay.style.pointerEvents = 'auto';
+    }
+
+    function deactivateOverlay(){
+      if (!scanOverlay) return;
+      scanOverlay.style.display = 'none';
+      scanOverlay.style.pointerEvents = 'none';
+      selectionRect.style.display = 'none';
+      isSelecting = false;
+    }
+
+    function getMediaClientRect(){
+      if (!currentMediaEl) return (currentMediaContainer || viewerContent).getBoundingClientRect();
+      return currentMediaEl.getBoundingClientRect();
+    }
+
+    function onOverlayMouseDown(e){
+      if (!currentMediaEl) return;
+      isSelecting = true;
+      const viewerRect = (currentMediaContainer || viewerContent).getBoundingClientRect();
+      const scrollX = currentMediaContainer ? currentMediaContainer.scrollLeft : viewerContent.scrollLeft;
+      const scrollY = currentMediaContainer ? currentMediaContainer.scrollTop : viewerContent.scrollTop;
+      startX = e.clientX - viewerRect.left + scrollX;
+      startY = e.clientY - viewerRect.top + scrollY;
+      Object.assign(selectionRect.style, { left: startX + 'px', top: startY + 'px', width: '0px', height: '0px', display: 'block' });
+    }
+
+    function onOverlayMouseMove(e){
+      if (!isSelecting) return;
+      const viewerRect = (currentMediaContainer || viewerContent).getBoundingClientRect();
+      const scrollX = currentMediaContainer ? currentMediaContainer.scrollLeft : viewerContent.scrollLeft;
+      const scrollY = currentMediaContainer ? currentMediaContainer.scrollTop : viewerContent.scrollTop;
+      const currX = e.clientX - viewerRect.left + scrollX;
+      const currY = e.clientY - viewerRect.top + scrollY;
+      const x = Math.min(startX, currX);
+      const y = Math.min(startY, currY);
+      const w = Math.abs(currX - startX);
+      const h = Math.abs(currY - startY);
+      Object.assign(selectionRect.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    }
+
+    function onOverlayMouseUp(){
+      if (!isSelecting) return;
+      isSelecting = false;
+      scanInstructions.style.display = 'none';
+      decodeSelection();
+    }
+
+    function attachOverlayHandlers(){
+      if (!scanOverlay) return;
+      scanOverlay.onmousedown = onOverlayMouseDown;
+      scanOverlay.onmousemove = onOverlayMouseMove;
+      scanOverlay.onmouseup = onOverlayMouseUp;
+    }
+
+    async function renderPdfToCanvas(pdfUrl){
+      // Configure worker (pdfjsLib is global from CDN)
+      if (window['pdfjsLib']) {
+        try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js'; } catch(_){}
+      }
+      const loadingTask = pdfjsLib.getDocument(pdfUrl);
+      const pdf = await loadingTask.promise;
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return canvas;
+    }
+
+    function cropSelectionToImageData(){
+      if (!currentMediaEl) return null;
+      const mediaRect = getMediaClientRect();
+      const viewerRect = (currentMediaContainer || viewerContent).getBoundingClientRect();
+      const scrollX = currentMediaContainer ? currentMediaContainer.scrollLeft : viewerContent.scrollLeft;
+      const scrollY = currentMediaContainer ? currentMediaContainer.scrollTop : viewerContent.scrollTop;
+      const selLeft = parseInt(selectionRect.style.left) || 0;
+      const selTop = parseInt(selectionRect.style.top) || 0;
+      const selWidth = parseInt(selectionRect.style.width) || 0;
+      const selHeight = parseInt(selectionRect.style.height) || 0;
+      const mediaOffsetX = mediaRect.left - viewerRect.left + scrollX;
+      const mediaOffsetY = mediaRect.top - viewerRect.top + scrollY;
+      const x = Math.max(0, selLeft - mediaOffsetX);
+      const y = Math.max(0, selTop - mediaOffsetY);
+      const w = selWidth;
+      const h = selHeight;
+      if (w < 5 || h < 5) return null;
+
+      // Map to source pixel coordinates
+      let srcW, srcH;
+      if (currentMediaEl.tagName.toLowerCase() === 'img'){
+        srcW = currentMediaEl.naturalWidth; srcH = currentMediaEl.naturalHeight;
+      } else {
+        srcW = currentMediaEl.width; srcH = currentMediaEl.height;
+      }
+      const scaleX = srcW / mediaRect.width;
+      const scaleY = srcH / mediaRect.height;
+      const sx = Math.round(x * scaleX);
+      const sy = Math.round(y * scaleY);
+      const sw = Math.round(w * scaleX);
+      const sh = Math.round(h * scaleY);
+
+      const off = document.createElement('canvas');
+      off.width = sw; off.height = sh;
+      const octx = off.getContext('2d');
+      if (currentMediaEl.tagName.toLowerCase() === 'img'){
+        octx.drawImage(currentMediaEl, sx, sy, sw, sh, 0, 0, sw, sh);
+      } else {
+        // draw from canvas source
+        octx.drawImage(currentMediaEl, sx, sy, sw, sh, 0, 0, sw, sh);
+      }
+      return octx.getImageData(0, 0, sw, sh);
+    }
+
+    function decodeWithZXing(imageData){
+      const hints = new Map();
+      const formats = [
+        ZXing.BarcodeFormat.QR_CODE,
+        ZXing.BarcodeFormat.DATA_MATRIX,
+        ZXing.BarcodeFormat.AZTEC,
+        ZXing.BarcodeFormat.PDF_417,
+        ZXing.BarcodeFormat.CODE_128,
+        ZXing.BarcodeFormat.CODE_39,
+        ZXing.BarcodeFormat.ITF,
+        ZXing.BarcodeFormat.EAN_13,
+        ZXing.BarcodeFormat.EAN_8,
+        ZXing.BarcodeFormat.UPC_A,
+        ZXing.BarcodeFormat.UPC_E,
+        ZXing.BarcodeFormat.CODABAR
+      ];
+      try { hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats); } catch(_){}
+      const reader = new ZXing.MultiFormatReader();
+      try { reader.setHints(hints); } catch(_){}
+      const luminance = new ZXing.RGBLuminanceSource(imageData.data, imageData.width, imageData.height);
+      const binBitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(luminance));
+      try {
+        const result = reader.decode(binBitmap);
+        if (result && result.getText){
+          return [{ type: result.getBarcodeFormat ? String(result.getBarcodeFormat()) : 'Barcode', data: result.getText() }];
+        }
+      } catch(err){
+        // ignore, will fallback
+      }
+      return [];
+    }
+
+    function decodeSelection(){
+      const btn = document.getElementById('scanCodesBtn');
+      btn.disabled = true; btn.innerText = '⏳ Decoding...';
+      try {
+        const imgData = cropSelectionToImageData();
+        if (!imgData){
+          alert('Please drag a larger selection.');
+          return;
+        }
+        let results = decodeWithZXing(imgData);
+        if (results.length === 0){
+          // Fallback to QR-only with jsQR
+          try {
+            const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+            if (qr) results = [{ type: 'QR Code', data: qr.data }];
+          } catch(_){ }
+        }
+        if (results.length > 0){
+          displayQrResults(results);
+        } else {
+          alert('No codes found in the selected area.');
+        }
+      } finally {
+        btn.disabled = false; btn.innerText = '⛔ Exit Scan';
+      }
+    }
+
+    function displayQrResults(results) {
+      qrResultsList.innerHTML = '';
+
+      results.forEach((result, index) => {
+        const resultItem = document.createElement('div');
+        resultItem.className = 'qr-result-item';
+
+        const label = document.createElement('div');
+        label.className = 'qr-result-label';
+        label.innerText = `${result.type} #${index + 1}`;
+        resultItem.appendChild(label);
+
+        const value = document.createElement('div');
+        value.className = 'qr-result-value';
+        value.innerText = result.data;
+        resultItem.appendChild(value);
+
+        const actions = document.createElement('div');
+        actions.className = 'qr-result-action';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'qr-copy-btn';
+        copyBtn.innerText = '📋 Copy';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(result.data).then(() => {
+            alert('Copied to clipboard!');
+          });
+        };
+        actions.appendChild(copyBtn);
+
+        // Check if it's a URL
+        try {
+          new URL(result.data);
+          const linkBtn = document.createElement('button');
+          linkBtn.className = 'qr-link-btn';
+          linkBtn.innerText = '🔗 Open Link';
+          linkBtn.onclick = () => window.open(result.data, '_blank');
+          actions.appendChild(linkBtn);
+        } catch (e) {
+          // Not a valid URL
+        }
+
+        resultItem.appendChild(actions);
+        qrResultsList.appendChild(resultItem);
+      });
+
+      qrResultsBackdrop.style.display = 'flex';
+    }
+
+    document.getElementById('scanCodesBtn').addEventListener('click', () => {
+      const active = scanOverlay && scanOverlay.style.display === 'block';
+      toggleScanMode(!active);
+      attachOverlayHandlers();
+    });
+
+    document.getElementById('closeQrResults').addEventListener('click', () => {
+      qrResultsBackdrop.style.display = 'none';
+    });
+
+    qrResultsBackdrop.addEventListener('click', (e) => {
+      if (e.target === qrResultsBackdrop) {
+        qrResultsBackdrop.style.display = 'none';
+      }
+    });
+
+    document.getElementById('closeViewer').addEventListener('click', ()=>{ 
+      viewerBackdrop.style.display='none'; 
+      viewerContent.innerHTML=''; 
+      // reset scan state
+      currentViewerFile = null; currentMediaEl = null; currentMediaContainer = null; scanOverlay = null; selectionRect = null; scanInstructions = null;
+      const btn = document.getElementById('scanCodesBtn'); if (btn){ btn.classList.remove('scanning'); btn.innerText = '📷 Scan Codes'; btn.disabled = false; }
+    });
+    viewerBackdrop.addEventListener('click', (e)=>{ if(e.target===viewerBackdrop){ 
+      viewerBackdrop.style.display='none'; viewerContent.innerHTML=''; 
+      currentViewerFile = null; currentMediaEl = null; currentMediaContainer = null; scanOverlay = null; selectionRect = null; scanInstructions = null;
+      const btn = document.getElementById('scanCodesBtn'); if (btn){ btn.classList.remove('scanning'); btn.innerText = '📷 Scan Codes'; btn.disabled = false; }
+    } });
+
+    const signatureBackdrop = document.getElementById('signatureBackdrop');
+    const signatureContent = document.getElementById('signatureContent');
+
+    function showSignaturePanel(file) {
+      signatureContent.innerHTML = '';
+      const panel = document.createElement('div');
+      panel.className = 'signature-panel';
+      
+      const title = document.createElement('h3');
+      title.innerText = 'Signature Information';
+      panel.appendChild(title);
+      
+      if (file.signature_info) {
+        const info = file.signature_info;
+        
+        if (info.signer) {
+          const field = document.createElement('div');
+          field.className = 'signature-field';
+          const label = document.createElement('div');
+          label.className = 'signature-field-label';
+          label.innerText = 'Signer';
+          const value = document.createElement('div');
+          value.className = 'signature-field-value';
+          value.innerText = info.signer;
+          field.appendChild(label);
+          field.appendChild(value);
+          panel.appendChild(field);
+        }
+        
+        if (info.authority) {
+          const field = document.createElement('div');
+          field.className = 'signature-field';
+          const label = document.createElement('div');
+          label.className = 'signature-field-label';
+          label.innerText = 'Authority';
+          const value = document.createElement('div');
+          value.className = 'signature-field-value';
+          value.innerText = info.authority;
+          field.appendChild(label);
+          field.appendChild(value);
+          panel.appendChild(field);
+        }
+        
+        if (info.reason) {
+          const field = document.createElement('div');
+          field.className = 'signature-field';
+          const label = document.createElement('div');
+          label.className = 'signature-field-label';
+          label.innerText = 'Reason';
+          const value = document.createElement('div');
+          value.className = 'signature-field-value';
+          value.innerText = info.reason;
+          field.appendChild(label);
+          field.appendChild(value);
+          panel.appendChild(field);
+        }
+        
+        if (info.timestamp) {
+          const field = document.createElement('div');
+          field.className = 'signature-field';
+          const label = document.createElement('div');
+          label.className = 'signature-field-label';
+          label.innerText = 'Timestamp';
+          const value = document.createElement('div');
+          value.className = 'signature-field-value';
+          value.innerText = info.timestamp;
+          field.appendChild(label);
+          field.appendChild(value);
+          panel.appendChild(field);
+        }
+      }
+      
+      if (panel.children.length === 1) {
+        const noData = document.createElement('p');
+        noData.innerText = 'No signature information available';
+        noData.style.color = '#999';
+        panel.appendChild(noData);
+      }
+      
+      signatureContent.appendChild(panel);
+      signatureBackdrop.style.display = 'flex';
+    }
+
+    document.getElementById('closeSignature').addEventListener('click', ()=>{ signatureBackdrop.style.display='none'; signatureContent.innerHTML=''; });
+    signatureBackdrop.addEventListener('click', (e)=>{ if(e.target===signatureBackdrop){ signatureBackdrop.style.display='none'; signatureContent.innerHTML=''; } });
+
+    let progressInterval = null;
+    let startTime = null;
+    let statusMessage = '';
+
+    function showLoading(message = 'Preparing classification...') {
+      loadingStatus.textContent = message;
+      loadingOverlay.style.display = 'flex';
+    }
+
+    function hideLoading() {
+      loadingOverlay.style.display = 'none';
+    }
+
+    function setStatus(msg) {
+      statusMessage = msg;
+      console.log('Status:', msg);
+      if (loadingOverlay.style.display === 'flex') {
+        loadingStatus.textContent = msg;
+      }
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    async function pollProgress(orderId) {
+      try {
+        const res = await fetch(`/api/order/${orderId}/progress`);
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        if (data.status === 'downloading') {
+          setStatus('Downloading attachments...');
+        } else if (data.status === 'classifying') {
+          const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+          const remaining = data.total - data.current;
+          setStatus(`Processing: ${data.filename} | ${remaining} documents left | Time: ${formatTime(elapsed)}`);
+        } else if (data.status === 'completed') {
+          clearInterval(progressInterval);
+          progressInterval = null;
+          const totalTime = data.elapsed_time ? data.elapsed_time.toFixed(2) : '0';
+          const completionMsg = `✓ Completed ${data.total} documents in ${totalTime} seconds`;
+          setStatus(completionMsg);
+          hideLoading();
+          // Reload timeline with updated data
+          setTimeout(async () => {
+            await loadOrder(orderId);
+            setStatus(completionMsg);
+          }, 500);
+        } else if (data.status === 'error') {
+          clearInterval(progressInterval);
+          progressInterval = null;
+          setStatus('Classifier failed: ' + (data.error || 'Unknown error'));
+          hideLoading();
+        }
+      } catch (e) {
+        console.error('Progress poll error:', e);
+      }
+    }
+
+    document.getElementById('btnLoad').addEventListener('click', ()=>{ const id=document.getElementById('orderId').value.trim(); if(id) loadOrder(id); });
+    document.getElementById('btnClassify').addEventListener('click', async ()=>{ 
+      const id=document.getElementById('orderId').value.trim(); 
+      if(!id) return; 
+      
+      // Clear any existing progress polling
+      if (progressInterval) {
+        clearInterval(progressInterval);
+      }
+      
+      setStatus('Starting classifier...');
+      startTime = Date.now();
+      showLoading('Starting classifier...');
+
+      try {
+        const r = await fetch(`/api/order/${id}/classify`, {method:'POST'});
+
+        if(r.ok) {
+          // Start polling for progress
+          progressInterval = setInterval(() => pollProgress(id), 500);
+        } else {
+          setStatus('Failed to start classifier');
+          hideLoading();
+        }
+      } catch (e) {
+        setStatus('Failed to start classifier: ' + e.message);
+        hideLoading();
+      }
+    });
+    
+    // Keyboard shortcut: Ctrl+Enter to load order
+    document.getElementById('orderId').addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        const id = e.target.value.trim();
+        if (id) loadOrder(id);
+      }
+    });
+    
+    // Recent orders dropdown
+    recentOrdersSelect.addEventListener('change', (e) => {
+      const orderId = e.target.value;
+      if (orderId) {
+        document.getElementById('orderId').value = orderId;
+        loadOrder(orderId);
+        e.target.value = ''; // Reset dropdown
+      }
+    });
+    
+    // Copy summary button
+    copySummaryBtn.addEventListener('click', () => {
+      if (!currentOrderData) return;
+      const summary = generateClassificationSummary(currentOrderData);
+      copyToClipboard(summary);
+    });
+    
+    // Helper Functions for Productivity Features
+    function addToRecentOrders(orderId) {
+      let recent = JSON.parse(localStorage.getItem('recentOrders') || '[]');
+      // Remove if already exists
+      recent = recent.filter(id => id !== orderId);
+      // Add to beginning
+      recent.unshift(orderId);
+      // Keep only last MAX_RECENT_ORDERS
+      recent = recent.slice(0, MAX_RECENT_ORDERS);
+      localStorage.setItem('recentOrders', JSON.stringify(recent));
+      updateRecentOrdersDropdown();
+    }
+    
+    function updateRecentOrdersDropdown() {
+      const recent = JSON.parse(localStorage.getItem('recentOrders') || '[]');
+      recentOrdersSelect.innerHTML = '<option value="">📋 Recent Orders</option>';
+      recent.forEach(orderId => {
+        const option = document.createElement('option');
+        option.value = orderId;
+        option.textContent = `Order ${orderId}`;
+        recentOrdersSelect.appendChild(option);
+      });
+    }
+    
+    function generateClassificationSummary(data) {
+      const categories = data.categories;
+      let summary = `=== ORDER ${document.getElementById('orderId').value.trim()} - CLASSIFICATION SUMMARY ===\\n\\n`;
+      
+      // Count documents by category
+      const counts = {};
+      let totalDocs = 0;
+      for (const [cat, files] of Object.entries(categories)) {
+        counts[cat] = files.length;
+        totalDocs += files.length;
+      }
+      
+      summary += `Total Documents: ${totalDocs}\\n\\n`;
+      
+      // List each category
+      for (const [cat, count] of Object.entries(counts).sort((a, b) => b[1] - a[1])) {
+        summary += `${cat}: ${count} document${count > 1 ? 's' : ''}\\n`;
+        const files = categories[cat];
+        files.forEach(file => {
+          summary += `  • ${file.name}\\n`;
+        });
+        summary += '\\n';
+      }
+      
+      summary += `Generated: ${new Date().toLocaleString()}\\n`;
+      summary += '='+ '='.repeat(60);
+      
+      return summary;
+    }
+    
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('✓', 'Summary copied to clipboard!', 'success');
+      }).catch(() => {
+        // Fallback for older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('✓', 'Summary copied to clipboard!', 'success');
+        } catch (err) {
+          showToast('✗', 'Failed to copy', 'error');
+        }
+        document.body.removeChild(textarea);
+      });
+    }
+    
+    function showToast(icon, message, type = 'success') {
+      toastIcon.textContent = icon;
+      toastMessage.textContent = message;
+      toastEl.className = `toast ${type} show`;
+      setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Initialize recent orders on page load
+    updateRecentOrdersDropdown();
+
+    // auto-load default id
+    loadOrder(document.getElementById('orderId').value.trim());
+  </script>
+</body>
+</html>

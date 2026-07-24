@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #12345</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+        .status-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .conversation { padding: 30px; max-height: 70vh; overflow-y: auto; }
+        .message { margin-bottom: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+        .message.sent { align-items: flex-end; }
+        .message.seller { align-items: flex-start; }
+        .message-header { font-size: 12px; color: #666; margin-bottom: 6px; font-weight: 500; }
+        .message-bubble {
+            background: #f0f0f0;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 75%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .message.sent .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .message.seller .message-bubble {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+        .attachments { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-width: 75%; }
+        .attachment {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+        .attachment:hover {
+            border-color: #667eea;
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(102,126,234,0.2);
+        }
+        .attachment-icon { font-size: 28px; line-height: 1; }
+        .attachment-info { flex: 1; }
+        .attachment-name { font-weight: 600; font-size: 14px; display: block; margin-bottom: 2px; }
+        .attachment-type { font-size: 12px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Order #12345</h1>
+            <div class="status-badge">⚠️ Shipping Incident - Investigation</div>
+        </div>
+        <div class="conversation">
+            <div class="message sent">
+                <div class="message-header">Customer • Nov 28, 9:15 AM</div>
+                <div class="message-bubble">Hello, I have a problem with my order #12345. The package arrived damaged and my iPhone 16 Pro Max is missing!</div>
+            </div>
+            
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 9:22 AM</div>
+                <div class="message-bubble">Good morning! I'm very sorry to hear about this incident. I'm going to help you resolve this situation. To process your claim, I'll need a few documents from you.</div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 9:23 AM</div>
+                <div class="message-bubble">First, could you please file a police report (procès-verbal) for the missing item? This is required for insurance purposes. Also, do you have any photos of the damaged package?</div>
+            </div>
+
+            <div class="message sent">
+                <div class="message-header">Customer • Nov 28, 11:45 AM</div>
+                <div class="message-bubble">Yes, I went to the police station this morning. I'm attaching the police report and some photos I took when I received the package.</div>
+                <div class="attachments">
+                    <a href="../Test-run/attachments/Procès verbal vol iPhone 16 pro Max .pdf" class="attachment" download="Procès verbal vol iPhone 16 pro Max .pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">Procès verbal vol iPhone 16 pro Max .pdf</span>
+                            <span class="attachment-type">Police Report - PDF</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/IMG_0020.jpeg" class="attachment" download="IMG_0020.jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">IMG_0020.jpeg</span>
+                            <span class="attachment-type">Photo - Damaged Box</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/IMG_0950.jpeg" class="attachment" download="IMG_0950.jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">IMG_0950.jpeg</span>
+                            <span class="attachment-type">Photo - Package Condition</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 12:03 PM</div>
+                <div class="message-bubble">Thank you for providing these documents. I can see the police report. I also need the proof of delivery from the carrier. Do you have that?</div>
+            </div>
+
+            <div class="message sent">
+                <div class="message-header">Customer • Nov 28, 12:15 PM</div>
+                <div class="message-bubble">Yes, I received an email from Chronopost with the delivery confirmation. Here it is:</div>
+                <div class="attachments">
+                    <a href="../Test-run/attachments/1105649193-Signature ePOD-English.pdf" class="attachment" download="1105649193-Signature ePOD-English.pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">1105649193-Signature ePOD-English.pdf</span>
+                            <span class="attachment-type">Chronopost Proof of Delivery</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/POD_2928308865.pdf" class="attachment" download="POD_2928308865.pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">POD_2928308865.pdf</span>
+                            <span class="attachment-type">DHL Delivery Receipt</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="message seller">
+                <div class="message-header">TechStore - Seller • Nov 28, 1:30 PM</div>
+                <div class="message-bubble">Sarah, I've reviewed the case. The package was insured and properly sealed when it left our warehouse. I'm attaching our shipping summary and warehouse photos. We need the carrier to investigate this.</div>
+                <div class="attachments">
+                    <a href="../Test-run/attachments/recapitulatif (1) (1).pdf" class="attachment" download="recapitulatif (1) (1).pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">recapitulatif (1) (1).pdf</span>
+                            <span class="attachment-type">Shipping Summary</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/BM.jpg" class="attachment" download="BM.jpg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">BM.jpg</span>
+                            <span class="attachment-type">Warehouse Photo</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 2:10 PM</div>
+                <div class="message-bubble">Perfect, I have all the necessary documents. I'm opening a formal investigation with the carrier. You should receive a response within 5-7 business days.</div>
+            </div>
+
+            <div class="message sent">
+                <div class="message-header">Customer • Nov 28, 2:18 PM</div>
+                <div class="message-bubble">Thank you! Should I provide any other documents?</div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 2:25 PM</div>
+                <div class="message-bubble">Actually yes, if you have the drop-off receipt from when the package was handed to you, that would be helpful. Also, any additional photos of the box interior would strengthen your case.</div>
+            </div>
+
+            <div class="message sent">
+                <div class="message-header">Customer • Nov 28, 3:40 PM</div>
+                <div class="message-bubble">Here are more photos showing the inside of the box and the delivery receipt I signed:</div>
+                <div class="attachments">
+                    <a href="../Test-run/attachments/3505269471-ePOD-English.pdf" class="attachment" download="3505269471-ePOD-English.pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">3505269471-ePOD-English.pdf</span>
+                            <span class="attachment-type">Drop-off Receipt</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/IMG_2844.jpeg" class="attachment" download="IMG_2844.jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">IMG_2844.jpeg</span>
+                            <span class="attachment-type">Box Interior Photo</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/IMG_6101.jpeg" class="attachment" download="IMG_6101.jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">IMG_6101.jpeg</span>
+                            <span class="attachment-type">Empty Box Photo</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/IMG_7600.jpeg" class="attachment" download="IMG_7600.jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">IMG_7600.jpeg</span>
+                            <span class="attachment-type">Packaging Details</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="message seller">
+                <div class="message-header">TechStore - Seller • Nov 28, 4:05 PM</div>
+                <div class="message-bubble">Sarah, those photos clearly show the box was tampered with during transit. I'm uploading our official police report as well. We filed our own report for insurance purposes.</div>
+                <div class="attachments">
+                    <a href="../Test-run/attachments/PV.pdf" class="attachment" download="PV.pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">PV.pdf</span>
+                            <span class="attachment-type">Seller Police Report</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/PV iPhone 16 PM numérique .pdf" class="attachment" download="PV iPhone 16 PM numérique .pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">PV iPhone 16 PM numérique .pdf</span>
+                            <span class="attachment-type">Digital Police Report</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 4:30 PM</div>
+                <div class="message-bubble">Excellent! I have compiled all documents. I'm forwarding everything to our claims department and the carrier's investigation team. Here's the complete file:</div>
+                <div class="attachments">
+                    <a href="../Test-run/attachments/c1b31c44-53e1-4781-ace9-1e482640d9a8_20323224_3a700139-a611-42b1-9bfe-0e8ed19c3c1d.pdf" class="attachment" download="c1b31c44-53e1-4781-ace9-1e482640d9a8_20323224_3a700139-a611-42b1-9bfe-0e8ed19c3c1d.pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">c1b31c44-53e1-4781-ace9-1e482640d9a8_20323224_3a700139-a611-42b1-9bfe-0e8ed19c3c1d.pdf</span>
+                            <span class="attachment-type">Complete Claim File</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/XX056274898JB.pdf" class="attachment" download="XX056274898JB.pdf" data-testid="attachment">
+                        <span class="attachment-icon">📄</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">XX056274898JB.pdf</span>
+                            <span class="attachment-type">Carrier Tracking Document</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/image3 (11).jpeg" class="attachment" download="image3 (11).jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">image3 (11).jpeg</span>
+                            <span class="attachment-type">Evidence Compilation</span>
+                        </div>
+                    </a>
+                    <a href="../Test-run/attachments/image4 (11).jpeg" class="attachment" download="image4 (11).jpeg" data-testid="attachment">
+                        <span class="attachment-icon">📷</span>
+                        <div class="attachment-info">
+                            <span class="attachment-name">image4 (11).jpeg</span>
+                            <span class="attachment-type">Case Reference Photo</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 4:32 PM</div>
+                <div class="message-bubble">Your case number is #12345-CLAIM. I'll keep you updated on the progress. The investigation typically takes 5-7 business days. Once approved, you'll receive a full refund or replacement.</div>
+            </div>
+
+            <div class="message sent">
+                <div class="message-header">Customer • Nov 28, 4:35 PM</div>
+                <div class="message-bubble">Thank you so much for your help Sarah! I really appreciate it.</div>
+            </div>
+
+            <div class="message seller">
+                <div class="message-header">TechStore - Seller • Nov 28, 4:40 PM</div>
+                <div class="message-bubble">Sarah, we're ready to send a replacement as soon as the claim is approved. Priority shipping at no extra cost.</div>
+            </div>
+
+            <div class="message">
+                <div class="message-header">Sarah - Customer Service • Nov 28, 4:45 PM</div>
+                <div class="message-bubble">Perfect! I've noted that in the file. You're welcome! We'll get this resolved as quickly as possible. 😊</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

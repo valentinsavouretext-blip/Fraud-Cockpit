@@ -1,0 +1,30 @@
+sort trackings buy return and forward, and by dates, put the links in an organized way
+
+------
+checklist :
+
+use existing docs to add to the order.html, download them in a folder then link folder to the Test doc-classification and run script on said folder 1st try 
+
+once real-world data/tickets are available: validate metadata integrity end-to-end (source file vs downloaded vs processed) and confirm no metadata fields are altered by the pipeline
+
+should do 1 folder = 1 order ID put all these folder in a specific folder on my C: so first try should be on folder order 12345
+
+identify different words on POD, POH and label that isolate these different docs per carriers
+
+Classify each doc by the time they appear in the convo ex : 1st label, 2nd Label, etc This will help with ocr over false positive and is a simple solution to the problem 
+another solution would be to have the message or a short summary made by AI of the message that the file is attached to, the goal is to extract info about the file like "here are the docs" and the file is a pdf with all the docs, this would also probably be forgettable since all the docs would be together already colored code the file and message with who sends it : purple = cust ; green = seller ; pink = agent
+
+Chronopost : 
+POD "preuve de livraison"
+Label : "MAR" "CLA INT" + "date d'impression"
+POH : "Date d'impression" 
+
+DHL :
+POD : "proof of delivery"
+Label : "(J)" +pdf
+POH: 
+
+UPS:
+POD : "proof of delivery"
+Label : "UPS standard"
+POH : "drop-off receipt"
